@@ -1,11 +1,16 @@
-# FotoDroid
+<p align="center"><img src="docs/icono.png" width="96" alt="Icono de FotoDroid"></p>
 
-Galería de fotos y vídeos para Android **por carpetas**, rápida y minimalista. Sin álbumes y sin
-edición: ver, ampliar, compartir, mover a otra carpeta y borrar.
+<h1 align="center">FotoDroid</h1>
 
-**Estado: 0.8.1** (22-nov-2026), con papelera, todavía sin probar en el móvil; la 0.7 es la que está
-en uso. Pensada para un Pixel 11 Pro con
-Android 17 (no funciona por debajo de Android 15).
+<p align="center"><b>Galería de fotos y vídeos por carpetas, rápida y minimalista</b></p>
+
+<p align="center"><img alt="versión: 0.9" src="https://img.shields.io/badge/versi%C3%B3n-0.9-2E7D32"> <img alt="Android: 15+" src="https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+
+Sin álbumes y sin edición: ver, ampliar, compartir, mover a otra carpeta y borrar, con papelera. Pensada para un Pixel con Android 17; no funciona por debajo de Android 15. Se reparte por Google Play (prueba interna) y como APK firmado.
+
+## Descargar
+
+El APK firmado de la última versión está en **[Releases](../../releases/latest)**: se descarga y se abre en el móvil.
 
 ## Qué hace
 
