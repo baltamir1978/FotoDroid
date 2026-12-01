@@ -50,12 +50,12 @@ data class Library(
             else folderName(key)
 
             val all = shown.map { (key, list) ->
-                Entry(key, name(key), shownFolders[key].orEmpty().sorted(), sorted(list), config.categoryOf(key))
+                Entry(key, name(key), shownFolders[key].orEmpty().sorted(), sorted(list), config.categoryOf(key), config.covers[key])
             }
             val normal = all.filter { it.category == Category.NORMAL }
             val hidden = all.filter { it.category == Category.HIDDEN }
             val ignored = all.filter { it.category == Category.IGNORED } +
-                ignoredPaths.map { p -> Entry(p, folderName(p), listOf(p), sorted(underIgnored[p].orEmpty()), Category.IGNORED) }
+                ignoredPaths.map { p -> Entry(p, folderName(p), listOf(p), sorted(underIgnored[p].orEmpty()), Category.IGNORED, config.covers[p]) }
 
             return Library(
                 normal = ordered(normal, config.orderNormal),

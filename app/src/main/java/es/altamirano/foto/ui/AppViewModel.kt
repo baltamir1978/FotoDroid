@@ -174,6 +174,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun merge(keys: List<String>, name: String) = edit { it.merge(keys, name, UUID.randomUUID().toString().take(8)) }
     fun split(key: String) = edit { it.split(key) }
     fun rename(key: String, name: String) = edit { it.rename(key, name) }
+    fun setCover(key: String, path: String?) = edit { it.withCover(key, path) }
 
     // ---- borrar
     fun deleteItems(items: Collection<MediaItem>, done: (Int) -> Unit = {}) = viewModelScope.launch {

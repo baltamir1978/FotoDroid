@@ -34,7 +34,12 @@ data class Config(
     /** id → grupo (la clave del grupo es `g:<id>`). */
     val groups: Map<String, Group> = emptyMap(),
     val settings: Settings = Settings(),
+    /** Clave → ruta del archivo elegido como portada. Sin entrada (o si ya no está), la más reciente. */
+    val covers: Map<String, String> = emptyMap(),
 ) {
+    /** Pone [path] de portada de [key]; null vuelve a la automática. */
+    fun withCover(key: String, path: String?) = copy(covers = if (path == null) covers - key else covers + (key to path))
+
     fun categoryOf(key: String) = categories[key] ?: Category.NORMAL
 
     fun order(c: Category) = when (c) {
@@ -124,6 +129,7 @@ data class Config(
         val ids = ks.filter { it.startsWith(Entry.GROUP_PREFIX) }.map { it.removePrefix(Entry.GROUP_PREFIX) }.toSet()
         return copy(
             categories = categories.filterKeys { it !in ks },
+            covers = covers.filterKeys { it !in ks },
             orderNormal = orderNormal.filterNot { it in ks },
             orderHidden = orderHidden.filterNot { it in ks },
             orderIgnored = orderIgnored.filterNot { it in ks },

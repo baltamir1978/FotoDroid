@@ -42,6 +42,8 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -178,7 +180,17 @@ fun FolderScreen(vm: AppViewModel, key: String) {
                 selected.isNotEmpty(), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut(),
                 modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 16.dp),
             ) {
-                FloatingBar(listOf(
+                // Con uno solo seleccionado: hacerlo la portada de la carpeta (o, si ya lo es, volver a la automática).
+                val one = items.firstOrNull { it.id == selected.singleOrNull() }
+                val isCover = one != null && entry?.coverPath == one.path
+                FloatingBar(listOfNotNull(
+                    one?.let { m ->
+                        BarAction(if (isCover) Icons.Rounded.HideImage else Icons.Rounded.Wallpaper, if (isCover) "Quitar portada" else "Portada") {
+                            vm.setCover(key, if (isCover) null else m.path)
+                            selected.clear()
+                            scope.launch { snackbar.showSnackbar(if (isCover) "Portada automática (la más reciente)" else "Portada de «${entry?.name}» cambiada") }
+                        }
+                    },
                     BarAction(Icons.Rounded.Share, "Compartir") { share(ctx, items.filter { it.id in selected }) },
                     BarAction(Icons.AutoMirrored.Rounded.DriveFileMove, "Mover") { askMove = true },
                     BarAction(Icons.Rounded.Delete, "Eliminar", Color(0xFFE5484D)) { confirmDelete = true },

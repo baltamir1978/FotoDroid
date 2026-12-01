@@ -8,6 +8,15 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.11 (1-dic-2026): la portada de cada carpeta, a elegir.** Bruno: «poder seleccionar la imagen que aparece como thumbnail
+en cada una de las carpetas: entrar en la carpeta, mantener apretada una de las imágenes y ponerla como la principal».
+- Mantener pulsado un archivo lo selecciona (como antes); con **uno solo** seleccionado, la barra flotante trae «Portada»
+  (icono de fondo de pantalla) y, si ése ya es la portada, «Quitar portada» (vuelve a la automática, la más reciente).
+- `Config.covers` (clave de la carpeta o del grupo → ruta del archivo), `withCover`; `Entry.coverPath` y `Entry.cover` la usa si
+  el archivo sigue en la carpeta (borrado o movido, vuelve a la primera). Juntar en un grupo empieza con la automática;
+  `forget` también la olvida. Prueba en `LibraryTest`.
+- **Sin probar en el móvil.**
+
 **0.10 (1-dic-2026, en Play —prueba interna— el mismo día): abrir fotos y vídeos desde otras apps.** Bruno lo pidió de las ideas («haz también lo de abrir en otras
 apps»; los códecs de vídeo viejos, MPEG-2/WMV, descartados: «olvídate»).
 - `OpenActivity` (exportada, `ACTION_VIEW` de `image/*` y `video/*`, `content:` y `file:`) con el visor de la galería, sacado de

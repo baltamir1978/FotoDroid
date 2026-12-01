@@ -102,4 +102,16 @@ class LibraryTest {
         assertEquals(a, es.altamirano.foto.data.FileScanner.idFor("$cam/x.jpg"))
         assertTrue(a != es.altamirano.foto.data.FileScanner.idFor("$cam/y.jpg"))
     }
+
+    @Test fun portadaElegidaYSiDesapareceLaMasReciente() {
+        val old = items.first { it.folder == cam && it.date == 100L }
+        var c = Config().withCover(cam, old.path)
+        assertEquals(old.path, Library.build(items, c).find(cam)!!.cover!!.path)
+        // Si el archivo ya no está (borrado, movido), la más reciente.
+        assertEquals(300L, Library.build(items.filterNot { it.path == old.path }, c).find(cam)!!.cover!!.date)
+        // Volver a la automática, y olvidar la carpeta se lleva su portada.
+        assertEquals(300L, Library.build(items, c.withCover(cam, null)).find(cam)!!.cover!!.date)
+        c = c.forget(listOf(cam))
+        assertTrue(cam !in c.covers)
+    }
 }

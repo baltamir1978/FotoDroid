@@ -54,9 +54,11 @@ data class Entry(
     val folders: List<String>,
     val items: List<MediaItem>,
     val category: Category,
+    /** La portada elegida (ruta), si hay; si ya no está en la carpeta, vale la primera. */
+    val coverPath: String? = null,
 ) {
     val isGroup get() = key.startsWith(GROUP_PREFIX)
-    val cover get() = items.firstOrNull()
+    val cover get() = coverPath?.let { p -> items.firstOrNull { it.path == p } } ?: items.firstOrNull()
     val newest get() = items.maxOfOrNull { it.date } ?: 0L
     val videoCount get() = items.count { it.isVideo }
 
