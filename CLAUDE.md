@@ -8,7 +8,7 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
-**0.11 (1-dic-2026): la portada de cada carpeta, a elegir.** Bruno: «poder seleccionar la imagen que aparece como thumbnail
+**0.11 (1-dic-2026, en Play —prueba interna— el mismo día): la portada de cada carpeta, a elegir.** Bruno: «poder seleccionar la imagen que aparece como thumbnail
 en cada una de las carpetas: entrar en la carpeta, mantener apretada una de las imágenes y ponerla como la principal».
 - Mantener pulsado un archivo lo selecciona (como antes); con **uno solo** seleccionado, la barra flotante trae «Portada»
   (icono de fondo de pantalla) y, si ése ya es la portada, «Quitar portada» (vuelve a la automática, la más reciente).
