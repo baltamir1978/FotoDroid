@@ -26,12 +26,14 @@ data class MediaItem(
     val durationMs: Long,
     val width: Int,
     val height: Int,
+    /** Abierto desde otra app sin ruta que leer: la URI que dio (con permiso de lectura). */
+    val external: Uri? = null,
 ) {
     val indexed get() = id >= 0
 
     /** URI de MediaStore, o `file://` si el sistema no lo tiene indexado (se calcula al usarla). */
     val uri: Uri by lazy {
-        if (!indexed) Uri.fromFile(File(path)) else ContentUris.withAppendedId(
+        if (external != null) external else if (!indexed) Uri.fromFile(File(path)) else ContentUris.withAppendedId(
             if (isVideo) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
             else MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL), id,
         )

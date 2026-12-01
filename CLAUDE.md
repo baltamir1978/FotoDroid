@@ -8,6 +8,18 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.10 (1-dic-2026): abrir fotos y vídeos desde otras apps.** Bruno lo pidió de las ideas («haz también lo de abrir en otras
+apps»; los códecs de vídeo viejos, MPEG-2/WMV, descartados: «olvídate»).
+- `OpenActivity` (exportada, `ACTION_VIEW` de `image/*` y `video/*`, `content:` y `file:`) con el visor de la galería, sacado de
+  `ViewerScreen` a `MediaViewer` (lista, inicio, bucle, cerrar; borrar sólo si se le pasa `onDelete`: aquí no, no es la galería).
+- `data/OpenTarget`: de la URI a la ruta (`file:`, documentos de «Archivos» `primary:…` → `/storage/emulated/0/…`, descargas
+  `raw:`/`msf:`, documentos de MediaStore y `_data`), y con la ruta, **toda la carpeta** (fotos y vídeos por extensión, de lo más
+  nuevo a lo más viejo) empezando en el pedido. Sin ruta (un adjunto, el proveedor propio de otra app): sólo ese, por su URI
+  (`MediaItem.external`), con nombre y tamaño de `OpenableColumns`.
+- **Bloqueo**: con «Bloquear la app», o la carpeta oculta con «Bloquear las ocultas», sólo el archivo pedido (ése ya lo veías
+  en la otra app; la carpeta no).
+- **Sin probar en el móvil** (no se instala en el emulador: librerías sólo arm64).
+
 **0.9 (27-nov-2026): mover entre carpetas y selección de carpetas a la primera. Probada en el móvil por Bruno (28-nov-2026): «ok».**
 (APK en `~/Documentos/Software/FotoDroid-0.9.apk`; en Play, prueba interna, el 27-nov-2026).
 Bruno: «quiero poder mover fotos entre carpetas desde la app, actualmente solo me deja compartir;
@@ -157,8 +169,7 @@ Hecho:
   `statusBarsIgnoringVisibility ∪ displayCutout` (no salta al ocultar las barras) y la de vídeo
   va por encima de la barra de gestos.
 
-Falta / ideas: abrir archivos desde otras apps (`ACTION_VIEW`), vídeo con códec de vídeo no soportado por el Pixel (MPEG-2, WMV: FFmpeg de Jellyfin
-sólo trae audio; la alternativa sería libVLC).
+Falta / ideas: nada. Abrir desde otras apps, en la 0.10; los códecs de vídeo viejos (MPEG-2, WMV: haría falta libVLC) los descartó Bruno el 1-dic-2026.
 
 ## Datos
 

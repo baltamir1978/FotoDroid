@@ -4,7 +4,7 @@
 
 <p align="center"><b>Galería de fotos y vídeos por carpetas, rápida y minimalista</b></p>
 
-<p align="center"><img alt="versión: 0.9" src="https://img.shields.io/badge/versi%C3%B3n-0.9-2E7D32"> <img alt="Android: 15+" src="https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+<p align="center"><img alt="versión: 0.10" src="https://img.shields.io/badge/versi%C3%B3n-0.10-2E7D32"> <img alt="Android: 15+" src="https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
 
 <p align="center">
   <img src="docs/capturas/foto-carpeta.webp" width="200" alt="Una carpeta">
@@ -40,6 +40,8 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
 - Vídeo con Media3/ExoPlayer: MP4, MOV, MKV, WebM, AVI, TS, 3GP…, con FFmpeg para el audio que el
   móvil no sabe decodificar (AC3, DTS…). Una **barra mínima** abajo para saltar y recorrer el
   vídeo arrastrando mientras se reproduce.
+- **Abrir desde otras apps** («Abrir con FotoDroid» desde Archivos, las descargas o un adjunto): el mismo visor, con el resto de
+  la carpeta para pasar con el dedo (sólo el archivo si la app o esa carpeta van con bloqueo).
 - **Bloqueo** con huella o PIN del móvil (toda la app o sólo las ocultas).
 - Borrar archivos y carpetas, con **papelera**: lo borrado se guarda 30 días (Ajustes → Papelera)
   y se puede restaurar a su sitio o borrar para siempre. Se puede desactivar.

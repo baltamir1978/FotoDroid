@@ -38,7 +38,7 @@ fun formatDuration(ms: Long): String {
 
 /** URI que otra app puede abrir: la de MediaStore o, si no está indexado, la de nuestro FileProvider. */
 fun MediaItem.externalUri(ctx: Context): Uri =
-    if (indexed) uri else FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", File(path))
+    external ?: if (indexed) uri else FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", File(path))
 
 fun share(ctx: Context, items: List<MediaItem>) {
     if (items.isEmpty()) return

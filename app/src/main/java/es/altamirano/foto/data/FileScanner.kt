@@ -102,6 +102,8 @@ class FileScanner(private val context: Context) {
             "dng", "arw", "cr2", "cr3", "nef", "orf", "rw2", "raf", "srw", "pef")
         val VIDEO = setOf("mp4", "m4v", "mov", "mkv", "webm", "avi", "3gp", "3g2", "ts", "mts", "m2ts", "flv", "wmv",
             "mpg", "mpeg", "ogv", "asf", "vob", "divx", "f4v")
+        fun mimeOf(ext: String, video: Boolean) = MIME[ext] ?: if (video) "video/$ext" else "image/$ext"
+
         private val MIME = mapOf(
             "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "jpe" to "image/jpeg", "png" to "image/png", "gif" to "image/gif",
             "webp" to "image/webp", "heic" to "image/heic", "heif" to "image/heif", "avif" to "image/avif", "bmp" to "image/bmp",

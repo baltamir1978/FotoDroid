@@ -122,9 +122,28 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
     val library by vm.library.collectAsState()
     val config by vm.config.collectAsState()
     val items = library?.find(key)?.items.orEmpty()
-    val ctx = LocalContext.current
     if (library != null && items.isEmpty()) { LaunchedEffect(Unit) { vm.pop() }; return }
     if (items.isEmpty()) return
+    MediaViewer(
+        items, startIndex, loop = config.settings.loopVideos, placeholderPx = vm.mediaThumbPx, onClose = { vm.pop() },
+        deleteNote = if (vm.usesTrash) TRASH_NOTE else "Se borrará para siempre.",
+        onDelete = { vm.deleteItems(listOf(it)) }, onLeave = { vm.lastViewed = key to it },
+    )
+}
+
+/**
+ * El visor a pantalla completa: fotos con zoom y vídeos, pasando de uno a otro. Lo usan la galería
+ * ([ViewerScreen]) y lo abierto desde otras apps (`OpenActivity`), que no deja borrar ([onDelete] null).
+ * [onLeave]: la página en la que se estaba al cerrar.
+ */
+@OptIn(UnstableApi::class)
+@kotlin.OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+fun MediaViewer(
+    items: List<MediaItem>, startIndex: Int, loop: Boolean, placeholderPx: Int, onClose: () -> Unit,
+    deleteNote: String = "", onDelete: ((MediaItem) -> Unit)? = null, onLeave: (Int) -> Unit = {},
+) {
+    val ctx = LocalContext.current
 
     val pager = rememberPagerState(initialPage = startIndex.coerceIn(0, items.lastIndex)) { items.size }
     val current = items.getOrNull(pager.currentPage.coerceAtMost(items.lastIndex))
@@ -153,7 +172,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
         player.addListener(l)
         onDispose { player.removeListener(l); player.release() }
     }
-    LaunchedEffect(config.settings.loopVideos) { player.repeatMode = if (config.settings.loopVideos) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
+    LaunchedEffect(loop) { player.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
 
     // Cambiar de página: cargar el vídeo o parar.
     LaunchedEffect(pager, items) {
@@ -204,7 +223,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
             c.isAppearanceLightStatusBars = light
             c.isAppearanceLightNavigationBars = light
-            vm.lastViewed = key to pager.currentPage
+            onLeave(pager.currentPage)
         }
     }
 
@@ -238,7 +257,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
                         }
                     }
                     if (dismissing) {
-                        if (dragY > closeAt) vm.pop()
+                        if (dragY > closeAt) onClose()
                         else scope.launch { animate(dragY, 0f) { v, _ -> dragY = v } }
                     }
                 }
@@ -256,7 +275,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
         ) { page ->
             val m = items.getOrNull(page) ?: return@HorizontalPager
             if (m.isVideo) VideoPage(m, isCurrent = page == pager.settledPage, player, videoSize, firstFrame && page == pager.settledPage, toggle)
-            else ImagePage(m, vm.mediaThumbPx, toggle)
+            else ImagePage(m, placeholderPx, toggle)
         }
 
         val isVideo = current?.isVideo == true
@@ -271,7 +290,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton({ vm.pop() }, Modifier.background(GLASS, CircleShape)) {
+                IconButton(onClose, Modifier.background(GLASS, CircleShape)) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Atrás", tint = Color.White)
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -282,7 +301,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
                 Row(Modifier.background(GLASS, CircleShape)) {
                     IconButton({ info = current }) { Icon(Icons.Rounded.Info, "Información", tint = Color.White) }
                     IconButton({ current?.let { share(ctx, listOf(it)) } }) { Icon(Icons.Rounded.Share, "Compartir", tint = Color.White) }
-                    IconButton({ confirmDelete = current }) { Icon(Icons.Rounded.Delete, "Eliminar", tint = Color.White) }
+                    if (onDelete != null) IconButton({ confirmDelete = current }) { Icon(Icons.Rounded.Delete, "Eliminar", tint = Color.White) }
                 }
             }
         }
@@ -322,8 +341,8 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
 
     info?.let { InfoDialog(it) { info = null } }
     confirmDelete?.let { m ->
-        ConfirmDialog("Eliminar archivo", "${m.name}\n" + (if (vm.usesTrash) TRASH_NOTE else "Se borrará para siempre."), "Eliminar",
-            onConfirm = { vm.deleteItems(listOf(m)) }, onDismiss = { confirmDelete = null })
+        ConfirmDialog("Eliminar archivo", "${m.name}\n$deleteNote", "Eliminar",
+            onConfirm = { onDelete?.invoke(m) }, onDismiss = { confirmDelete = null })
     }
 }
 
@@ -332,7 +351,7 @@ private fun ImagePage(m: MediaItem, placeholderPx: Int, onTap: (Offset) -> Unit)
     val ctx = LocalContext.current
     val state = rememberZoomableImageState(rememberZoomableState(zoomSpec = ZOOM))
     val request = remember(m.id, m.modified) {
-        ImageRequest.Builder(ctx).data(if (m.indexed) m.uri else java.io.File(m.path))
+        ImageRequest.Builder(ctx).data(m.external ?: if (m.indexed) m.uri else java.io.File(m.path))
             .placeholderMemoryCacheKey(MemoryCache.Key("t:${m.id}:${m.modified}:$placeholderPx"))
             .build()
     }
