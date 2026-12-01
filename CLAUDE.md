@@ -8,7 +8,7 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
-**0.10 (1-dic-2026): abrir fotos y vídeos desde otras apps.** Bruno lo pidió de las ideas («haz también lo de abrir en otras
+**0.10 (1-dic-2026, en Play —prueba interna— el mismo día): abrir fotos y vídeos desde otras apps.** Bruno lo pidió de las ideas («haz también lo de abrir en otras
 apps»; los códecs de vídeo viejos, MPEG-2/WMV, descartados: «olvídate»).
 - `OpenActivity` (exportada, `ACTION_VIEW` de `image/*` y `video/*`, `content:` y `file:`) con el visor de la galería, sacado de
   `ViewerScreen` a `MediaViewer` (lista, inicio, bucle, cerrar; borrar sólo si se le pasa `onDelete`: aquí no, no es la galería).
