@@ -8,7 +8,7 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
-**0.12 (16-dic-2026): el encaje de los vídeos.** Bruno: «cuando son verticales, hay una parte importante que está fuera de
+**0.12 (16-dic-2026, en Play —prueba interna— el mismo día): el encaje de los vídeos.** Bruno: «cuando son verticales, hay una parte importante que está fuera de
 la pantalla»; pidió una opción en la que siempre se vea todo aunque haya bandas negras, otra que llene la pantalla y otra con zoom libre.
 - El fallo: `aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f)` daba a todo vídeo vertical el alto de la pantalla, y un
   9:16 es más ancho que la pantalla del Pixel (~20:9): se salían los lados. Ahora `VideoPage` calcula el tamaño con `BoxWithConstraints`.
