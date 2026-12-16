@@ -57,8 +57,11 @@ class OpenActivity : ComponentActivity() {
                 }
                 val o = opened
                 if (o != null) {
-                    val loop = remember { ConfigStore(filesDir).load().settings.loopVideos }
-                    MediaViewer(o.items, o.index, loop = loop, placeholderPx = 320, onClose = { finish() })
+                    val settings = remember { ConfigStore(filesDir).load().settings }
+                    // El encaje que se cambie aquí no se guarda: la galería puede estar abierta y pisaría la configuración.
+                    var fit by remember { mutableStateOf(settings.videoFit) }
+                    MediaViewer(o.items, o.index, loop = settings.loopVideos, placeholderPx = 320, onClose = { finish() },
+                        fit = fit, onFit = { fit = it })
                 } else Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
                     if (failed) Text("No se puede abrir este archivo", color = Color.White) else CircularProgressIndicator()
                 }

@@ -13,10 +13,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.material.icons.rounded.FitScreen
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.ZoomIn
+import es.altamirano.foto.data.VideoFit
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,13 +135,15 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
         items, startIndex, loop = config.settings.loopVideos, placeholderPx = vm.mediaThumbPx, onClose = { vm.pop() },
         deleteNote = if (vm.usesTrash) TRASH_NOTE else "Se borrará para siempre.",
         onDelete = { vm.deleteItems(listOf(it)) }, onLeave = { vm.lastViewed = key to it },
+        fit = config.settings.videoFit, onFit = { f -> vm.setSettings { it.copy(videoFit = f) } },
     )
 }
 
 /**
  * El visor a pantalla completa: fotos con zoom y vídeos, pasando de uno a otro. Lo usan la galería
  * ([ViewerScreen]) y lo abierto desde otras apps (`OpenActivity`), que no deja borrar ([onDelete] null).
- * [onLeave]: la página en la que se estaba al cerrar.
+ * [onLeave]: la página en la que se estaba al cerrar. [fit]: cómo se encajan los vídeos; el botón del visor
+ * pide el siguiente con [onFit].
  */
 @OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -142,6 +151,7 @@ fun ViewerScreen(vm: AppViewModel, key: String, startIndex: Int) {
 fun MediaViewer(
     items: List<MediaItem>, startIndex: Int, loop: Boolean, placeholderPx: Int, onClose: () -> Unit,
     deleteNote: String = "", onDelete: ((MediaItem) -> Unit)? = null, onLeave: (Int) -> Unit = {},
+    fit: VideoFit = VideoFit.FIT, onFit: (VideoFit) -> Unit = {},
 ) {
     val ctx = LocalContext.current
 
@@ -160,6 +170,10 @@ fun MediaViewer(
     var duration by remember { mutableLongStateOf(0L) }
     var position by remember { mutableLongStateOf(0L) }
     var scrubbing by remember { mutableStateOf(false) }
+    // El nombre del encaje recién elegido, un momento en el centro.
+    var fitLabel by remember { mutableStateOf<String?>(null) }
+    val setFit: (VideoFit) -> Unit = { f -> onFit(f); fitLabel = f.label }
+    LaunchedEffect(fitLabel) { if (fitLabel != null) { delay(1200); fitLabel = null } }
 
     DisposableEffect(player) {
         val l = object : Player.Listener {
@@ -274,7 +288,8 @@ fun MediaViewer(
             },
         ) { page ->
             val m = items.getOrNull(page) ?: return@HorizontalPager
-            if (m.isVideo) VideoPage(m, isCurrent = page == pager.settledPage, player, videoSize, firstFrame && page == pager.settledPage, toggle)
+            if (m.isVideo) VideoPage(m, isCurrent = page == pager.settledPage, player, videoSize, firstFrame && page == pager.settledPage,
+                fit, toggle, onDoubleTap = { setFit(if (fit == VideoFit.FIT) VideoFit.FILL else VideoFit.FIT) })
             else ImagePage(m, placeholderPx, toggle)
         }
 
@@ -299,6 +314,7 @@ fun MediaViewer(
                     Text("${pager.currentPage + 1} de ${items.size}", color = Color(0xCCFFFFFF), style = MaterialTheme.typography.labelSmall)
                 }
                 Row(Modifier.background(GLASS, CircleShape)) {
+                    if (isVideo) IconButton({ setFit(fit.next) }) { Icon(fit.icon, "Encaje: ${fit.label}", tint = Color.White) }
                     IconButton({ info = current }) { Icon(Icons.Rounded.Info, "Información", tint = Color.White) }
                     IconButton({ current?.let { share(ctx, listOf(it)) } }) { Icon(Icons.Rounded.Share, "Compartir", tint = Color.White) }
                     if (onDelete != null) IconButton({ confirmDelete = current }) { Icon(Icons.Rounded.Delete, "Eliminar", tint = Color.White) }
@@ -313,6 +329,10 @@ fun MediaViewer(
                     { if (player.isPlaying) player.pause() else { if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() } },
                     Modifier.size(72.dp).background(GLASS, CircleShape),
                 ) { Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(40.dp)) }
+            }
+            AnimatedVisibility(fitLabel != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.Center)) {
+                Text(fitLabel.orEmpty(), color = Color.White, style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.background(GLASS, CircleShape).padding(horizontal = 20.dp, vertical = 10.dp))
             }
             error?.let { e ->
                 Column(Modifier.align(Alignment.Center).background(GLASS, RoundedCornerShape(28.dp)).padding(24.dp),
@@ -362,16 +382,44 @@ private fun ImagePage(m: MediaItem, placeholderPx: Int, onTap: (Offset) -> Unit)
     )
 }
 
+private val VideoFit.next get() = VideoFit.entries[(ordinal + 1) % VideoFit.entries.size]
+private val VideoFit.label get() = when (this) {
+    VideoFit.FIT -> "Entero"
+    VideoFit.FILL -> "Llenar la pantalla"
+    VideoFit.FREE -> "Zoom libre"
+}
+private val VideoFit.icon get() = when (this) {
+    VideoFit.FIT -> Icons.Rounded.FitScreen
+    VideoFit.FILL -> Icons.Rounded.Fullscreen
+    VideoFit.FREE -> Icons.Rounded.ZoomIn
+}
+
+/**
+ * Un vídeo encajado según [fit]: entero con bandas negras, llenando la pantalla (se recorta lo que sobra) o
+ * entero y con zoom libre (pellizcar y doble toque, como las fotos). En los dos primeros, el doble toque
+ * alterna entre ellos ([onDoubleTap]).
+ */
 @OptIn(UnstableApi::class)
 @Composable
-private fun VideoPage(m: MediaItem, isCurrent: Boolean, player: ExoPlayer, size: VideoSize, showVideo: Boolean, onTap: (Offset) -> Unit) {
-    val zoom = rememberZoomableState(zoomSpec = ZOOM)
+private fun VideoPage(
+    m: MediaItem, isCurrent: Boolean, player: ExoPlayer, size: VideoSize, showVideo: Boolean,
+    fit: VideoFit, onTap: (Offset) -> Unit, onDoubleTap: () -> Unit,
+) {
     val w = if (size.width > 0) size.width * size.pixelWidthHeightRatio else m.width.toFloat()
     val h = if (size.height > 0) size.height.toFloat() else m.height.toFloat()
     val ratio = if (w > 0 && h > 0) w / h else 16f / 9f
-    LaunchedEffect(ratio) { zoom.setContentLocation(ZoomableContentLocation.scaledInsideAndCenterAligned(Size(ratio * 1000f, 1000f))) }
-    Box(Modifier.fillMaxSize().zoomable(zoom, onClick = onTap, onDoubleClick = DOUBLE_TAP), contentAlignment = Alignment.Center) {
-        Box(Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f)) {
+    val gestures = if (fit == VideoFit.FREE) {
+        val zoom = rememberZoomableState(zoomSpec = ZOOM)
+        LaunchedEffect(ratio) { zoom.setContentLocation(ZoomableContentLocation.scaledInsideAndCenterAligned(Size(ratio * 1000f, 1000f))) }
+        Modifier.zoomable(zoom, onClick = onTap, onDoubleClick = DOUBLE_TAP)
+    } else Modifier.pointerInput(fit) { detectTapGestures(onTap = onTap, onDoubleTap = { onDoubleTap() }) }
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().then(gestures), contentAlignment = Alignment.Center) {
+        val screen = maxWidth / maxHeight
+        // Entero: cabe a lo ancho y a lo alto. Llenar: cubre los dos, y lo que sobra queda fuera (centrado).
+        val byWidth = if (fit == VideoFit.FILL) ratio < screen else ratio >= screen
+        val vw = if (byWidth) maxWidth else maxHeight * ratio
+        val vh = if (byWidth) maxWidth / ratio else maxHeight
+        Box(Modifier.requiredSize(vw, vh)) {
             if (isCurrent) AndroidView(
                 factory = { c -> TextureView(c).also { player.setVideoTextureView(it) } },
                 modifier = Modifier.fillMaxSize(),

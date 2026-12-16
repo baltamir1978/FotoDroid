@@ -8,6 +8,16 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.12 (16-dic-2026): el encaje de los vídeos.** Bruno: «cuando son verticales, hay una parte importante que está fuera de
+la pantalla»; pidió una opción en la que siempre se vea todo aunque haya bandas negras, otra que llene la pantalla y otra con zoom libre.
+- El fallo: `aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f)` daba a todo vídeo vertical el alto de la pantalla, y un
+  9:16 es más ancho que la pantalla del Pixel (~20:9): se salían los lados. Ahora `VideoPage` calcula el tamaño con `BoxWithConstraints`.
+- `Settings.videoFit` (`VideoFit`: `FIT` entero, `FILL` llenar —recorta, centrado—, `FREE` zoom libre con telephoto, como antes).
+  Botón en la barra de arriba (sólo en vídeos) que pasa al siguiente y enseña su nombre un momento en el centro; en `FIT`/`FILL`, el
+  doble toque alterna entre los dos (ya no hay zoom: sólo en «Zoom libre»). Se guarda el último; abierto desde otra app
+  (`OpenActivity`) sale el guardado, pero lo que se cambie allí no se guarda (la galería abierta pisaría la configuración).
+- **Sin probar en el móvil.**
+
 **0.11 (1-dic-2026, en Play —prueba interna— el mismo día): la portada de cada carpeta, a elegir.** Bruno: «poder seleccionar la imagen que aparece como thumbnail
 en cada una de las carpetas: entrar en la carpeta, mantener apretada una de las imágenes y ponerla como la principal».
 - Mantener pulsado un archivo lo selecciona (como antes); con **uno solo** seleccionado, la barra flotante trae «Portada»

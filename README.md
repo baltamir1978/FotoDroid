@@ -36,8 +36,9 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
 - **Pellizcar** en las cuadrículas para cambiar el número de columnas; miniaturas nítidas a cualquier tamaño.
 - Diseño Material 3 actual: colores del fondo de pantalla, fuentes del Pixel, título grande plegable,
   **barras de cristal** translúcidas y desenfocadas e iconos redondeados en círculos tonales.
-- Visor con **zoom** (también en vídeos; doble toque a 2,5×), deslizar hacia abajo para cerrar, imágenes enormes sin perder detalle, GIF animados, HEIF,
+- Visor con **zoom** (doble toque a 2,5×), deslizar hacia abajo para cerrar, imágenes enormes sin perder detalle, GIF animados, HEIF,
   AVIF, WebP, RAW que entienda el sistema…
+- **Encaje del vídeo** con un botón del visor: entero (con bandas negras), llenando la pantalla (recorta lo que sobra) o con zoom libre; en los dos primeros, el doble toque alterna entre ellos. Se recuerda el último.
 - Vídeo con Media3/ExoPlayer: MP4, MOV, MKV, WebM, AVI, TS, 3GP…, con FFmpeg para el audio que el
   móvil no sabe decodificar (AC3, DTS…). Una **barra mínima** abajo para saltar y recorrer el
   vídeo arrastrando mientras se reproduce.

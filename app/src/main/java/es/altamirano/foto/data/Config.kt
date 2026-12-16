@@ -21,7 +21,13 @@ data class Settings(
     val dotFolders: Boolean = false,
     /** Lo borrado va a la papelera 30 días en vez de borrarse para siempre. */
     val useTrash: Boolean = true,
+    /** Cómo se encaja el vídeo en la pantalla (el último elegido en el visor). */
+    val videoFit: VideoFit = VideoFit.FIT,
 )
+
+/** Encaje del vídeo: entero con bandas negras, llenando la pantalla (recorta) o con zoom libre. */
+@Serializable
+enum class VideoFit { FIT, FILL, FREE }
 
 /** Todo lo que el usuario decide: categorías, órdenes, grupos y ajustes. */
 @Serializable
