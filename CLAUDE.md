@@ -8,6 +8,8 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.13 (20-dic-2026; sin probar en el móvil): revisión general del código.** Con «Bloquear las ocultas» (sin el bloqueo de la app entera), mientras las ocultas están abiertas ya no sale la captura de la app en «Recientes» (`MainActivity.Root`, `hideInRecents`). Lo demás revisado (papelera, movimientos entre volúmenes) estaba bien.
+
 **0.12 (16-dic-2026, en Play —prueba interna— el mismo día): el encaje de los vídeos.** Bruno: «cuando son verticales, hay una parte importante que está fuera de
 la pantalla»; pidió una opción en la que siempre se vea todo aunque haya bandas negras, otra que llene la pantalla y otra con zoom libre.
 - El fallo: `aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f)` daba a todo vídeo vertical el alto de la pantalla, y un

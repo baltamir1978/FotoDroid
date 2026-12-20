@@ -4,7 +4,7 @@
 
 <p align="center"><b>Galería de fotos y vídeos por carpetas, rápida y minimalista</b></p>
 
-<p align="center"><img alt="versión: 0.11" src="https://img.shields.io/badge/versi%C3%B3n-0.11-2E7D32"> <img alt="Android: 15+" src="https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+<p align="center"><img alt="versión: 0.13" src="https://img.shields.io/badge/versi%C3%B3n-0.13-2E7D32"> <img alt="Android: 15+" src="https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
 
 <p align="center">
   <img src="docs/capturas/foto-carpeta.webp" width="200" alt="Una carpeta">

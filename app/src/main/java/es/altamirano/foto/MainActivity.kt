@@ -77,8 +77,10 @@ class MainActivity : FragmentActivity() {
     @Composable
     private fun Root() {
         val config by vm.config.collectAsState()
-        // Sin captura en «Recientes» si la app va con bloqueo.
-        LaunchedEffect(config.settings.lockApp) { setRecentsScreenshotEnabled(!config.settings.lockApp) }
+        // Sin captura en «Recientes» si la app va con bloqueo, ni mientras las ocultas protegidas
+        // están abiertas: con sólo «Bloquear las ocultas» se podían ver ahí sin huella.
+        val hideInRecents = config.settings.lockApp || (config.settings.lockHidden && vm.hiddenUnlocked)
+        LaunchedEffect(hideInRecents) { setRecentsScreenshotEnabled(!hideInRecents) }
         when {
             !vm.hasPermission -> PermissionScreen()
             config.settings.lockApp && !vm.appUnlocked -> LockScreen()
