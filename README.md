@@ -48,6 +48,10 @@ El APK firmado de la última versión está en **[Releases](../../releases/lates
 - Borrar archivos y carpetas, con **papelera**: lo borrado se guarda 30 días (Ajustes → Papelera)
   y se puede restaurar a su sitio o borrar para siempre. Se puede desactivar.
 
+## Compatible con Jarvis
+
+La app tiene una puerta para [Jarvis](https://github.com/baltamir1978/droid-common) (un asistente personal): desde él se puede ver qué fotos hay por carpeta o por fechas y pasarlas a tu ordenador (las carpetas ocultas quedan fuera). Es un proveedor de contenido (`JarvisDoor`, sobre `JarvisLink` de droid-common) que sólo contesta a la app del asistente, comprobando su firma; sin ella instalada no hace nada.
+
 ## Compilar
 
 ```sh

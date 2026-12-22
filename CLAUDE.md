@@ -8,6 +8,13 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.14 (22-dic-2026; sin probar en el móvil): puerta para Jarvis, para pasar fotos al ordenador por voz.** Bruno: «que pasara fotos
+desde el móvil a carpeta del ordenador por voz». `JarvisDoor.kt` (`JarvisLink` de droid-common): `carpetas`, `fotos` (filtro por
+carpeta, fechas, tipo y cuántas) y `enviar`, que devuelve en `subir` los archivos de la tanda (máx. 40 y 250 MB; con más, `saltar`).
+Jarvis lee cada uno por esta misma puerta (`file(id)` → `content://…jarvis/archivo?id=`) y lo sube a su servidor, donde el
+asistente los mueve a la carpeta pedida. **Las carpetas ocultas o ignoradas no se listan ni se dejan leer**; el bloqueo de la app
+no cuenta aquí (Jarvis es de confianza: se comprueba su firma).
+
 **0.13 (20-dic-2026; sin probar en el móvil): revisión general del código.** Con «Bloquear las ocultas» (sin el bloqueo de la app entera), mientras las ocultas están abiertas ya no sale la captura de la app en «Recientes» (`MainActivity.Root`, `hideInRecents`). Lo demás revisado (papelera, movimientos entre volúmenes) estaba bien.
 
 **0.12 (16-dic-2026, en Play —prueba interna— el mismo día): el encaje de los vídeos.** Bruno: «cuando son verticales, hay una parte importante que está fuera de
