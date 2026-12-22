@@ -8,6 +8,10 @@ Fossify Gallery y QP Gallery.
 
 ## Estado
 
+**0.14.1 (22-dic-2026): la puerta de Jarvis ve las mismas carpetas que la galería.** Sólo leía MediaStore y a Bruno le salía 1 carpeta
+de 7 (las demás están en Documentos y sólo las encuentra `FileScanner`). `JarvisDoor.items()` suma ahora el recorrido de archivos,
+con los mismos ajustes que la app (`scanFiles`, `dotFolders`, carpetas ignoradas).
+
 **0.14 (22-dic-2026; sin probar en el móvil): puerta para Jarvis, para pasar fotos al ordenador por voz.** Bruno: «que pasara fotos
 desde el móvil a carpeta del ordenador por voz». `JarvisDoor.kt` (`JarvisLink` de droid-common): `carpetas`, `fotos` (filtro por
 carpeta, fechas, tipo y cuántas) y `enviar`, que devuelve en `subir` los archivos de la tanda (máx. 40 y 250 MB; con más, `saltar`).

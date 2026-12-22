@@ -6,6 +6,7 @@ import es.altamirano.common.jarvis.JarvisLink
 import es.altamirano.foto.data.Category
 import es.altamirano.foto.data.ConfigStore
 import es.altamirano.foto.data.Entry
+import es.altamirano.foto.data.FileScanner
 import es.altamirano.foto.data.MediaItem
 import es.altamirano.foto.data.MediaRepository
 import org.json.JSONArray
@@ -88,14 +89,22 @@ class JarvisDoor : JarvisLink() {
         return if (args.has("cuantas")) all.take(args.optInt("cuantas").coerceAtLeast(1)) else all
     }
 
-    /** Lo que indexa el sistema, sin las carpetas ocultas o ignoradas (sueltas o en un grupo). Un escaneo vale un rato. */
+    /** Lo que indexa el sistema y lo que encuentra el recorrido de archivos, sin las carpetas ocultas o ignoradas (sueltas o en un grupo). Un escaneo vale un rato. */
     private fun items(): List<MediaItem> {
         cached?.takeIf { SystemClock.elapsedRealtime() - cachedAt < 120_000L }?.let { return it }
         val context = context!!
         val config = ConfigStore(context.filesDir).load()
         val groupOf = HashMap<String, String>()
         config.groups.forEach { (id, g) -> g.folders.forEach { groupOf[it] = Entry.GROUP_PREFIX + id } }
-        return MediaRepository(context).scan().filter { config.categoryOf(groupOf[it.folder] ?: it.folder) == Category.NORMAL }
+        val store = MediaRepository(context).scan()
+        // Como la galería: además de lo indexado, lo que sólo se ve recorriendo los archivos (carpetas con
+        // `.nomedia`, las de Documentos…). Sin esto Jarvis veía 1 carpeta de las 7 de Bruno (22-dic-2026).
+        val extra = if (!config.settings.scanFiles) emptyList() else runCatching {
+            val known = store.mapTo(HashSet(store.size * 2)) { it.path }
+            val skip = config.categories.filter { it.value == Category.IGNORED && !it.key.startsWith(Entry.GROUP_PREFIX) }.keys
+            FileScanner(context).scan(known, skip, config.settings.dotFolders).filter { it.path !in known }
+        }.getOrDefault(emptyList())
+        return (store + extra).filter { config.categoryOf(groupOf[it.folder] ?: it.folder) == Category.NORMAL }
             .also { cached = it; cachedAt = SystemClock.elapsedRealtime() }
     }
 
